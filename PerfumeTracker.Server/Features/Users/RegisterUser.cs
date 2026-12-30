@@ -14,8 +14,8 @@ public class RegisterUserCommandValidator : AbstractValidator<RegisterUserComman
 public class RegisterUserEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
 		app.MapPost("/api/identity/account/register", async ([FromBody] RegisterUserCommand command,
-		  ISender sender, CancellationToken cancellationToken) => {
-			  await sender.Send(command, cancellationToken);
+		  ICommandHandler<RegisterUserCommand, Unit> handler, CancellationToken cancellationToken) => {
+			  await handler.Handle(command, cancellationToken);
 			  return Results.Ok();
 		  }).WithTags("Users")
 			.WithName("Register")
@@ -39,14 +39,14 @@ public class RegisterUserHandler(ICreateUser createUser, IOptions<UserConfigurat
 				invite.IsUsed = true;
 				await context.SaveChangesAsync(cancellationToken);
 				await transaction.CommitAsync(cancellationToken);
-				return Unit.Value;
+				return new Unit();
 			} catch {
 				await transaction.RollbackAsync(cancellationToken);
 				throw;
 			}
 		}
 		await createUser.Create(command.UserName, command.Password, Roles.USER, command.Email);
-		return Unit.Value;
+		return new Unit();
 	}
 }
 

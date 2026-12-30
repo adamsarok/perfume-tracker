@@ -7,14 +7,14 @@ public record GetNextPerfumeIdQuery(Guid Id) : IQuery<Guid>;
 public record GetPreviousPerfumeIdQuery(Guid Id) : IQuery<Guid>;
 public class GetAdjacentPerfumeIdEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/perfumes/{id}/next", async (Guid id, ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new GetNextPerfumeIdQuery(id), cancellationToken);
+		app.MapGet("/api/perfumes/{id}/next", async (Guid id, IQueryHandler<GetNextPerfumeIdQuery, Guid> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new GetNextPerfumeIdQuery(id), cancellationToken);
 		})
 			.WithTags("Perfumes")
 			.WithName("GetNextPerfume")
 			.RequireAuthorization(Policies.READ);
-		app.MapGet("/api/perfumes/{id}/previous", async (Guid id, ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new GetPreviousPerfumeIdQuery(id), cancellationToken);
+		app.MapGet("/api/perfumes/{id}/previous", async (Guid id, IQueryHandler<GetPreviousPerfumeIdQuery, Guid> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new GetPreviousPerfumeIdQuery(id), cancellationToken);
 		})
 			.WithTags("Perfumes")
 			.WithName("GetPreviousPerfume")

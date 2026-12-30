@@ -2,8 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using PerfumeTracker.Server.Features.Common.Services;
+using PerfumeTracker.Server.Features.CQRS;
 using PerfumeTracker.Server.Features.Users;
 using PerfumeTracker.xTests.Fixture;
+using System.Net.Http.Json;
 
 namespace PerfumeTracker.xTests.Tests;
 
@@ -24,6 +26,26 @@ public class UserTests {
 
 	public UserTests(UserFixture fixture) {
 		_fixture = fixture;
+	}
+
+	[Fact]
+	public async Task RegisterUser_InvalidEmailReturnsFieldError() {
+		using var client = _fixture.Factory.CreateClient();
+		using var response = await client.PostAsJsonAsync("/api/identity/account/register",
+			new RegisterUserCommand("test", "invalid", "password", "invite"), TestContext.Current.CancellationToken);
+		Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+		var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(TestContext.Current.CancellationToken);
+		Assert.True(body.GetProperty("errors").GetProperty("Email").GetArrayLength() > 0);
+	}
+
+	[Fact]
+	public async Task RegisterUser_ResolvedHandlerValidatesBeforeExecution() {
+		using var scope = _fixture.Factory.Services.CreateScope();
+		var handler = scope.ServiceProvider.GetRequiredService<ICommandHandler<RegisterUserCommand, Unit>>();
+		var command = new RegisterUserCommand("test", "invalid", "password", "invite");
+		var error = await Assert.ThrowsAsync<FluentValidation.ValidationException>(() =>
+			handler.Handle(command, CancellationToken.None));
+		Assert.Contains(error.Errors, e => e.PropertyName == nameof(command.Email));
 	}
 
 	[Fact]

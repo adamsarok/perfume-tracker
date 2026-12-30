@@ -8,8 +8,8 @@ public record GetUserProfileQuery() : IQuery<UserProfile>;
 
 public class GetUserProfilesEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/user-profiles", async (ISender sender, CancellationToken cancellationToken) =>
-			await sender.Send(new GetUserProfileQuery(), cancellationToken))
+		app.MapGet("/api/user-profiles", async (IQueryHandler<GetUserProfileQuery, UserProfile> handler, CancellationToken cancellationToken) =>
+			await handler.Handle(new GetUserProfileQuery(), cancellationToken))
 			.WithTags("UserProfiles")
 			.WithName("GetUserProfile")
 			.RequireAuthorization(Policies.READ);

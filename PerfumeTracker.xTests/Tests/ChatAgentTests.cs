@@ -586,7 +586,7 @@ public class ChatAgentTests(ChatAgentFixture fixture) : IClassFixture<ChatAgentF
 		Assert.Null(saved.TitleGeneratedAt);
 	}
 
-	// ---------- MediatR handlers and validator ----------
+	// ---------- CQRS handlers and validator ----------
 
 	[Fact]
 	public async Task ChatWithAgentHandler_DelegatesToChatAgent() {

@@ -5,14 +5,14 @@ namespace PerfumeTracker.Server.Features.Users;
 public class LoginEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
 		app.MapPost("/api/identity/account/login", async ([FromBody] LoginRequest request,
-		  ISender sender, CancellationToken cancellationToken) => {
-			  var result = await sender.Send(new LoginUserCommand(request.Email.Trim(), request.Password), cancellationToken);
+		  ICommandHandler<LoginUserCommand, LoginResult> handler, CancellationToken cancellationToken) => {
+			  var result = await handler.Handle(new LoginUserCommand(request.Email.Trim(), request.Password), cancellationToken);
 			  return result.Result;
 		  }).WithTags("Users")
 			.WithName("LoginUser")
 			.AllowAnonymous();
-		app.MapPost("/api/identity/account/login/demo", async (ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new LoginDemoUserCommand(), cancellationToken);
+		app.MapPost("/api/identity/account/login/demo", async (ICommandHandler<LoginDemoUserCommand, LoginResult> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new LoginDemoUserCommand(), cancellationToken);
 		}).WithTags("Users")
 			.WithName("LoginDemoUser")
 			.AllowAnonymous();

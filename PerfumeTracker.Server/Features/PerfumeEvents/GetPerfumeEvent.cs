@@ -5,8 +5,8 @@ namespace PerfumeTracker.Server.Features.Perfumes;
 public record GetPerfumeEventQuery(Guid Id) : IQuery<PerfumeEvent>;
 public class GetPerfumeEventEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/perfume-events/{id}", async (Guid id, ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new GetPerfumeEventQuery(id), cancellationToken);
+		app.MapGet("/api/perfume-events/{id}", async (Guid id, IQueryHandler<GetPerfumeEventQuery, PerfumeEvent> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new GetPerfumeEventQuery(id), cancellationToken);
 		})
 			.WithTags("PerfumeEvents")
 			.WithName("GetPerfumeEvent")

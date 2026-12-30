@@ -6,8 +6,8 @@ namespace PerfumeTracker.Server.Features.Tags;
 public record GetTagStatsQuery() : IQuery<List<TagStatDto>>;
 public class GetTagStatsEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/tags/stats", async (ISender sender, CancellationToken cancellationToken) =>
-				await sender.Send(new GetTagStatsQuery(), cancellationToken))
+		app.MapGet("/api/tags/stats", async (IQueryHandler<GetTagStatsQuery, List<TagStatDto>> handler, CancellationToken cancellationToken) =>
+				await handler.Handle(new GetTagStatsQuery(), cancellationToken))
 				.WithTags("Tags")
 				.WithName("GetTagStats")
 				.RequireAuthorization(Policies.READ);

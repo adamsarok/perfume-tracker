@@ -1,4 +1,4 @@
-﻿namespace PerfumeTracker.Server.Features.Outbox;
+namespace PerfumeTracker.Server.Features.Outbox;
 
 using Microsoft.Extensions.Hosting;
 using PerfumeTracker.Server.Startup;
@@ -17,7 +17,7 @@ public class SideEffectBackgroundService(ISideEffectQueue queue, IServiceProvide
 			try {
 				using var scope = serviceProvider.CreateScope();
 				var context = scope.ServiceProvider.GetRequiredService<PerfumeTrackerContext>(); //Create scope because SideEffectProcessor is singleton but DbContext is scoped
-				var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
+				var publisher = scope.ServiceProvider.GetRequiredService<EventDispatcher>();
 				context.Attach(message);
 				await ProcessMessageAsync(message, publisher, stoppingToken);
 				await context.SaveChangesAsync(stoppingToken);
@@ -27,7 +27,7 @@ public class SideEffectBackgroundService(ISideEffectQueue queue, IServiceProvide
 		}
 	}
 
-	private async Task ProcessMessageAsync(OutboxMessage message, IPublisher publisher, CancellationToken cancellationToken) {
+	private async Task ProcessMessageAsync(OutboxMessage message, EventDispatcher publisher, CancellationToken cancellationToken) {
 		try {
 			using var activity = Diagnostics.ActivitySource.StartActivity(
 				  "outbox.process",
@@ -45,8 +45,8 @@ public class SideEffectBackgroundService(ISideEffectQueue queue, IServiceProvide
 			var eventType = Type.GetType(message.EventType);
 			if (eventType == null) throw new InvalidOperationException($"Unknown event type: {message.EventType}");
 			var evt = JsonSerializer.Deserialize(message.Payload, eventType);
-			if (evt == null) throw new InvalidOperationException($"Failed to deserialize payload for event type: {message.EventType}");
-			await publisher.Publish(evt, cancellationToken);
+			if (evt is not IUserNotification notification) throw new InvalidOperationException($"Failed to deserialize payload for event type: {message.EventType}");
+			await publisher.Publish(notification, cancellationToken);
 			message.ProcessedAt = DateTime.UtcNow;
 		} catch (Exception ex) {
 			logger.LogError(ex, "Failed to process outbox message {MessageId}", message.Id);

@@ -8,7 +8,6 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using PerfumeTracker.Server;
-using PerfumeTracker.Server.Behaviors;
 using PerfumeTracker.Server.Features.Achievements;
 using PerfumeTracker.Server.Features.Auth;
 using PerfumeTracker.Server.Features.ChatAgent;
@@ -133,12 +132,7 @@ var rateLimitConfig = builder.Configuration.GetSection("RateLimits").Get<RateLim
 if (rateLimitConfig != null) Startup.SetupRateLimiting(builder.Services, rateLimitConfig);
 Startup.SetupAuthorizations(builder.Services, builder.Configuration);
 
-var assembly = typeof(Program).Assembly;
-builder.Services.AddMediatR(config => {
-	config.LicenseKey = builder.Configuration["MediatR:LicenseKey"];
-	config.RegisterServicesFromAssembly(assembly);
-	config.AddOpenBehavior(typeof(ValidationBehavior<,>));
-});
+builder.Services.AddFeatureHandlers();
 
 // Config
 builder.Services.AddOptionsWithValidateOnStart<CorsConfiguration>()

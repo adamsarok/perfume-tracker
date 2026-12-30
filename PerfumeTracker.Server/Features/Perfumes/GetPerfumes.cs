@@ -7,13 +7,13 @@ namespace PerfumeTracker.Server.Features.Perfumes;
 public record GetPerfumesWithWornQuery(string? FullText = null, bool MlGreaterZero = false) : IQuery<List<PerfumeWithWornStatsDto>>;
 public class GetPerfumesWithWornEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/perfumes/fulltext/{fulltext}", async (string fulltext, ISender sender, CancellationToken cancellationToken) =>
-			await sender.Send(new GetPerfumesWithWornQuery(fulltext), cancellationToken))
+		app.MapGet("/api/perfumes/fulltext/{fulltext}", async (string fulltext, IQueryHandler<GetPerfumesWithWornQuery, List<PerfumeWithWornStatsDto>> handler, CancellationToken cancellationToken) =>
+			await handler.Handle(new GetPerfumesWithWornQuery(fulltext), cancellationToken))
 			.WithTags("Perfumes")
 			.WithName("GetPerfumesFulltext")
 			.RequireAuthorization(Policies.READ);
-		app.MapGet("/api/perfumes", async (ISender sender, CancellationToken cancellationToken, bool? mlGreaterZero = null) =>
-			await sender.Send(new GetPerfumesWithWornQuery(null, mlGreaterZero ?? false), cancellationToken))
+		app.MapGet("/api/perfumes", async (IQueryHandler<GetPerfumesWithWornQuery, List<PerfumeWithWornStatsDto>> handler, CancellationToken cancellationToken, bool? mlGreaterZero = null) =>
+			await handler.Handle(new GetPerfumesWithWornQuery(null, mlGreaterZero ?? false), cancellationToken))
 			.WithTags("Perfumes")
 			.WithName("GetPerfumes")
 			.RequireAuthorization(Policies.READ);

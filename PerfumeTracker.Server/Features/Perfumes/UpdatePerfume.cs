@@ -12,8 +12,8 @@ public class UpdatePerfumeCommandValidator : AbstractValidator<UpdatePerfumeComm
 }
 public class UpdatePerfumeEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapPut("/api/perfumes/{id}", async (Guid id, PerfumeUploadDto dto, ISender sender, CancellationToken cancellationToken) =>
-			await sender.Send(new UpdatePerfumeCommand(id, dto), cancellationToken))
+		app.MapPut("/api/perfumes/{id}", async (Guid id, PerfumeUploadDto dto, ICommandHandler<UpdatePerfumeCommand, PerfumeDto> handler, CancellationToken cancellationToken) =>
+			await handler.Handle(new UpdatePerfumeCommand(id, dto), cancellationToken))
 			.WithTags("Perfumes")
 			.WithName("UpdatePerfume")
 			.RequireAuthorization(Policies.WRITE);

@@ -19,14 +19,14 @@ public class SystemPromptCache(IMemoryCache memoryCache) : ISystemPromptCache {
 		var cacheKey = $"{CacheKeyPrefix}::{userId}";
 		memoryCache.Remove(cacheKey);
 	}
-	public class PerfumeAddedNotificationHandler(ISystemPromptCache systemPromptCache) : INotificationHandler<PerfumeAddedNotification> {
+	public class PerfumeAddedNotificationHandler(ISystemPromptCache systemPromptCache) : IEventHandler<PerfumeAddedNotification> {
 		public Task Handle(PerfumeAddedNotification notification, CancellationToken cancellationToken) {
 			systemPromptCache.InvalidateCache(notification.UserId);
 			return Task.CompletedTask;
 		}
 	}
 	// TODO no deleted notification yet
-	//public class PerfumeDeletedNotificationHandler(ISystemPromptCache systemPromptCache) : INotificationHandler<PerfumeDeletedNotification> {
+	//public class PerfumeDeletedNotificationHandler(ISystemPromptCache systemPromptCache) : IEventHandler<PerfumeDeletedNotification> {
 	//	public Task Handle(PerfumeAddedNotification notification, CancellationToken cancellationToken) {
 	//		systemPromptCache.InvalidateCache(notification.UserId);
 	//		return Task.CompletedTask;

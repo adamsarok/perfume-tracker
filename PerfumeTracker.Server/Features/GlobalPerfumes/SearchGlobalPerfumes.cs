@@ -7,8 +7,8 @@ public record SearchGlobalPerfumesQuery(string SearchText) : IQuery<List<GlobalP
 public class SearchGlobalPerfumesEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
 		app.MapGet("/api/global-perfumes/search/{searchText}",
-			async (string searchText, ISender sender, CancellationToken cancellationToken) =>
-				await sender.Send(new SearchGlobalPerfumesQuery(searchText), cancellationToken))
+			async (string searchText, IQueryHandler<SearchGlobalPerfumesQuery, List<GlobalPerfumeDto>> handler, CancellationToken cancellationToken) =>
+				await handler.Handle(new SearchGlobalPerfumesQuery(searchText), cancellationToken))
 			.WithTags("GlobalPerfumes")
 			.WithName("SearchGlobalPerfumes")
 			.RequireAuthorization(Policies.READ);

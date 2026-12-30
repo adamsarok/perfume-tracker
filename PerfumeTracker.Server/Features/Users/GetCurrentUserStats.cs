@@ -30,8 +30,8 @@ public record RatingSpreadDto(decimal Rating, int PerfumeCount, decimal TotalMl)
 
 public class GetCurrentUserStatsEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/users/stats", (ISender sender, CancellationToken cancellationToken) => {
-			return sender.Send(new UserStatsQuery(), cancellationToken);
+		app.MapGet("/api/users/stats", (IQueryHandler<UserStatsQuery, UserStatsResponse> handler, CancellationToken cancellationToken) => {
+			return handler.Handle(new UserStatsQuery(), cancellationToken);
 		}).WithTags("Users")
 			.WithName("GetCurrentUserStats")
 			.RequireAuthorization(Policies.READ);

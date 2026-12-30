@@ -8,8 +8,8 @@ public record AddPerfumeFromGlobalCommand(Guid GlobalPerfumeId, decimal Ml, deci
 public class AddPerfumeFromGlobalEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
 		app.MapPost("/api/perfumes/from-global/{globalPerfumeId}",
-			async (Guid globalPerfumeId, AddPerfumeFromGlobalRequest request, ISender sender, CancellationToken cancellationToken) => {
-				var result = await sender.Send(
+			async (Guid globalPerfumeId, AddPerfumeFromGlobalRequest request, ICommandHandler<AddPerfumeFromGlobalCommand, PerfumeDto> handler, CancellationToken cancellationToken) => {
+				var result = await handler.Handle(
 					new AddPerfumeFromGlobalCommand(globalPerfumeId, request.Ml, request.MlLeft),
 					cancellationToken);
 				return Results.CreatedAtRoute("GetPerfume", new { id = result.Id }, result);
