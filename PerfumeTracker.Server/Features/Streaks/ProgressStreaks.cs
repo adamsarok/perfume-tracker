@@ -4,7 +4,7 @@ using PerfumeTracker.Server.Features.PerfumeEvents;
 namespace PerfumeTracker.Server.Features.Streaks;
 
 public class ProgressStreaks {
-	public class StreakEventNotificationHandler(UpdateStreakProgressHandler updateStreakProgressHandler) : INotificationHandler<PerfumeEventAddedNotification> {
+	public class StreakEventNotificationHandler(UpdateStreakProgressHandler updateStreakProgressHandler) : IEventHandler<PerfumeEventAddedNotification> {
 		public async Task Handle(PerfumeEventAddedNotification notification, CancellationToken cancellationToken) {
 			await updateStreakProgressHandler.UpdateStreakProgress(cancellationToken, notification.UserId);
 		}
@@ -22,7 +22,7 @@ public class ProgressStreaks {
 			var profile = await context.UserProfiles
 				.IgnoreQueryFilters()
 				.Where(um => um.Id == userId)
-				.FirstAsync();
+				.FirstAsync(cancellationToken);
 			StreakStatus status = StreakStatus.NoChange;
 			if (streak != null) {
 				int utcOffset = 0;

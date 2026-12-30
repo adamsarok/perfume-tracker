@@ -25,8 +25,8 @@ public class UpsertUserProfileValidator : AbstractValidator<UpsertUserProfileCom
 }
 public class UpsertUserProfilesModule : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapPut("/api/user-profiles", async (UserProfile userProfile, ISender sender, CancellationToken cancellationToken) =>
-			await sender.Send(new UpsertUserProfileCommand(userProfile), cancellationToken))
+		app.MapPut("/api/user-profiles", async (UserProfile userProfile, ICommandHandler<UpsertUserProfileCommand, UserProfile> handler, CancellationToken cancellationToken) =>
+			await handler.Handle(new UpsertUserProfileCommand(userProfile), cancellationToken))
 			.WithTags("UserProfiles")
 			.WithName("UpsertUserProfile")
 			.RequireAuthorization(Policies.WRITE);

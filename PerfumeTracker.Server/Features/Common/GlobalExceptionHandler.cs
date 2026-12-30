@@ -7,15 +7,19 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
 		HttpContext httpContext,
 		Exception exception,
 		CancellationToken cancellationToken) {
+		if (exception is ValidationException validation) {
+			var errors = validation.Errors.GroupBy(e => e.PropertyName)
+				.ToDictionary(group => group.Key, group => group.Select(e => e.ErrorMessage).ToArray());
+			await Results.ValidationProblem(errors, instance: httpContext.Request.Path,
+				extensions: new Dictionary<string, object?> { ["traceId"] = httpContext.TraceIdentifier })
+				.ExecuteAsync(httpContext);
+			return true;
+		}
+
 		logger.LogError(
 			exception, "Exception occurred: {Message} at {Time}", exception.Message, DateTime.UtcNow);
 
 		(string Detail, string Title, int StatusCode) details = exception switch {
-			//ValidationException => (
-			//	exception.Message,
-			//	exception.GetType().Name,
-			//	context.Response.StatusCode = StatusCodes.Status400BadRequest
-			//),
 			UnauthorizedException => (
 				exception.Message,
 				exception.GetType().Name,
@@ -45,9 +49,6 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
 			Instance = httpContext.Request.Path
 		};
 		problemDetails.Extensions.Add("traceId", httpContext.TraceIdentifier);
-		//if (exception is ValidationException validationException) { //TODO when fluentValidation is implemented
-		//	problemDetails.Extensions.Add("ValidationErrors", validationException.Errors);
-		//}
 		await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 		return true;
 	}

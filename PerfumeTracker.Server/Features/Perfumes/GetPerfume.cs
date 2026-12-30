@@ -8,8 +8,8 @@ public enum Direction { Next, Previous }
 public record GetPerfumeQuery(Guid Id) : IQuery<PerfumeWithWornStatsDto>;
 public class GetPerfumeEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/perfumes/{id}", async (Guid id, ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new GetPerfumeQuery(id), cancellationToken);
+		app.MapGet("/api/perfumes/{id}", async (Guid id, IQueryHandler<GetPerfumeQuery, PerfumeWithWornStatsDto> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new GetPerfumeQuery(id), cancellationToken);
 		})
 			.WithTags("Perfumes")
 			.WithName("GetPerfume")

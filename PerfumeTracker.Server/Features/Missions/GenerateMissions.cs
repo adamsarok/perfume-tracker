@@ -1,20 +1,20 @@
-﻿
+
 using PerfumeTracker.Server.Features.Auth;
 
 namespace PerfumeTracker.Server.Features.Missions;
 
-public record GenerateMissionCommand : ICommand;
+public record GenerateMissionCommand : ICommand<Unit>;
 public class GenerateMissionsEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapPost("/api/missions/generate", async (ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new GenerateMissionCommand(), cancellationToken);
+		app.MapPost("/api/missions/generate", async (ICommandHandler<GenerateMissionCommand, Unit> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new GenerateMissionCommand(), cancellationToken);
 		})
 			.WithTags("Missions")
 			.WithName("GenerateMissions")
 			.RequireAuthorization(Policies.READ); //should work for demo/read user
 	}
 }
-public class GenerateMissions(PerfumeTrackerContext context) : ICommandHandler<GenerateMissionCommand> {
+public class GenerateMissions(PerfumeTrackerContext context) : ICommandHandler<GenerateMissionCommand, Unit> {
 	public async Task<Unit> Handle(GenerateMissionCommand request, CancellationToken cancellationToken) {
 		var now = DateTime.UtcNow;
 		var missionIds = await context.Missions

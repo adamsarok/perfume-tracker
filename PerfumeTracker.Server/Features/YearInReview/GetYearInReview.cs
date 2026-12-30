@@ -46,9 +46,9 @@ public record GetYearInReviewQuery : IQuery<YearInReviewResponse>;
 public class GetYearInReviewEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
 		app.MapGet("/api/year-in-review", async (
-			ISender sender,
+			IQueryHandler<GetYearInReviewQuery, YearInReviewResponse> handler,
 			CancellationToken cancellationToken) =>
-			await sender.Send(new GetYearInReviewQuery(), cancellationToken))
+			await handler.Handle(new GetYearInReviewQuery(), cancellationToken))
 			.WithTags("YearInReview")
 			.WithName("GetYearInReview")
 			.RequireAuthorization(Policies.READ);

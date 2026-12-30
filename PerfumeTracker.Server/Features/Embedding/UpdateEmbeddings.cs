@@ -3,12 +3,12 @@
 namespace PerfumeTracker.Server.Features.Embedding;
 
 public class UpdateEmbeddings {
-	public class PerfumeAddedNotificationHandler(PerfumeTrackerContext context, IEncoder encoder) : INotificationHandler<PerfumeAddedNotification> {
+	public class PerfumeAddedNotificationHandler(PerfumeTrackerContext context, IEncoder encoder) : IEventHandler<PerfumeAddedNotification> {
 		public async Task Handle(PerfumeAddedNotification notification, CancellationToken cancellationToken) {
 			await UpdatePerfumeEmbedding(notification.PerfumeId, context, encoder, cancellationToken);
 		}
 	}
-	public class PerfumeUpdatedNotificationHandler(PerfumeTrackerContext context, IEncoder encoder) : INotificationHandler<PerfumeUpdatedNotification> {
+	public class PerfumeUpdatedNotificationHandler(PerfumeTrackerContext context, IEncoder encoder) : IEventHandler<PerfumeUpdatedNotification> {
 		public async Task Handle(PerfumeUpdatedNotification notification, CancellationToken cancellationToken) {
 			await UpdatePerfumeEmbedding(notification.PerfumeId, context, encoder, cancellationToken);
 		}

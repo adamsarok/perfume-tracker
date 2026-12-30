@@ -15,9 +15,9 @@ public class GetSimilarPerfumes {
 	}
 	public class GetSimilarPerfumesEndpoint : ICarterModule {
 		public void AddRoutes(IEndpointRouteBuilder app) {
-			app.MapGet("/api/perfumes/similar-perfumes/{perfumeId}/{count}", async (Guid perfumeId, int count, ISender sender, CancellationToken cancellationToken) => {
+			app.MapGet("/api/perfumes/similar-perfumes/{perfumeId}/{count}", async (Guid perfumeId, int count, IQueryHandler<GetSimilarPerfumesQuery, GetSimilarPerfumesResponse> handler, CancellationToken cancellationToken) => {
 
-				var result = await sender.Send(new GetSimilarPerfumesQuery(perfumeId, count), cancellationToken);
+				var result = await handler.Handle(new GetSimilarPerfumesQuery(perfumeId, count), cancellationToken);
 				return Results.Ok(result);
 			})
 			.WithTags("Ai")

@@ -5,8 +5,8 @@ namespace PerfumeTracker.Server.Features.PerfumeEvents;
 public record DeletePerfumeEventCommand(Guid Id) : ICommand<PerfumeEventDownloadDto>;
 public class DeletePerfumeEventEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapDelete("/api/perfume-events/{id}", async (Guid id, ISender sender, CancellationToken cancellationToken) => {
-			await sender.Send(new DeletePerfumeEventCommand(id), cancellationToken);
+		app.MapDelete("/api/perfume-events/{id}", async (Guid id, ICommandHandler<DeletePerfumeEventCommand, PerfumeEventDownloadDto> handler, CancellationToken cancellationToken) => {
+			await handler.Handle(new DeletePerfumeEventCommand(id), cancellationToken);
 			return Results.NoContent();
 		}).WithTags("PerfumeWorns")
 		.WithName("DeletePerfumeWorn")

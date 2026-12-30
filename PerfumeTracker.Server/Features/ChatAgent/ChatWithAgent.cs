@@ -25,24 +25,24 @@ public record ChatMessageDto(
 
 public class ChatWithAgentEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapPost("/api/chat", async (ChatWithAgentCommand command, ISender sender, CancellationToken cancellationToken) => {
-			var result = await sender.Send(command, cancellationToken);
+		app.MapPost("/api/chat", async (ChatWithAgentCommand command, ICommandHandler<ChatWithAgentCommand, ChatAgentResponse> handler, CancellationToken cancellationToken) => {
+			var result = await handler.Handle(command, cancellationToken);
 			return Results.Ok(result);
 		})
 		.WithTags("Chat")
 		.WithName("ChatWithAgent")
 		.RequireAuthorization(Policies.READ);
 
-		app.MapGet("/api/chat/conversations", async (ISender sender, CancellationToken cancellationToken) => {
-			var result = await sender.Send(new GetConversationsQuery(), cancellationToken);
+		app.MapGet("/api/chat/conversations", async (IQueryHandler<GetConversationsQuery, IEnumerable<ChatConversationSummaryDto>> handler, CancellationToken cancellationToken) => {
+			var result = await handler.Handle(new GetConversationsQuery(), cancellationToken);
 			return Results.Ok(result);
 		})
 		.WithTags("Chat")
 		.WithName("GetConversations")
 		.RequireAuthorization(Policies.READ);
 
-		app.MapGet("/api/chat/conversations/{conversationId:guid}", async (Guid conversationId, ISender sender, CancellationToken cancellationToken) => {
-			var result = await sender.Send(new GetConversationQuery(conversationId), cancellationToken);
+		app.MapGet("/api/chat/conversations/{conversationId:guid}", async (Guid conversationId, IQueryHandler<GetConversationQuery, GetConversationResult> handler, CancellationToken cancellationToken) => {
+			var result = await handler.Handle(new GetConversationQuery(conversationId), cancellationToken);
 			return result.Conversation != null ? Results.Ok(result.Conversation) : Results.NotFound();
 		})
 		.WithTags("Chat")

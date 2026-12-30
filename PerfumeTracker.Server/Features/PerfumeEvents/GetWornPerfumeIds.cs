@@ -6,8 +6,8 @@ namespace PerfumeTracker.Server.Features.PerfumeEvents;
 public record GetWornPerfumeIdsQuery(int DaysFilter) : IQuery<List<Guid>>;
 public class GetWornPerfumeIdsEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/perfume-events/worn-perfumes/{daysBefore}", async (int daysBefore, ISender sender, CancellationToken cancellationToken) =>
-			await sender.Send(new GetWornPerfumeIdsQuery(daysBefore), cancellationToken))
+		app.MapGet("/api/perfume-events/worn-perfumes/{daysBefore}", async (int daysBefore, IQueryHandler<GetWornPerfumeIdsQuery, List<Guid>> handler, CancellationToken cancellationToken) =>
+			await handler.Handle(new GetWornPerfumeIdsQuery(daysBefore), cancellationToken))
 			.WithTags("PerfumeWorns")
 			.WithName("GetPerfumesBefore")
 			.RequireAuthorization(Policies.READ);
@@ -21,6 +21,6 @@ public class GetWornPerfumeIdsHandler(PerfumeTrackerContext context)
 			.Where(x => x.Type == PerfumeEvent.PerfumeEventType.Worn && x.EventDate >= DateTimeOffset.UtcNow.AddDays(-request.DaysFilter))
 			.Select(x => x.PerfumeId)
 			.Distinct()
-			.ToListAsync();
+			.ToListAsync(cancellationToken);
 	}
 }

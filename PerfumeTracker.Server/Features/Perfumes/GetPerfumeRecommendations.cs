@@ -17,8 +17,8 @@ public class GetPerfumeRecommendations {
 	}
 	public class GetPerfumeRecommendationsEndpoint : ICarterModule {
 		public void AddRoutes(IEndpointRouteBuilder app) {
-			app.MapPost("/api/perfumes/recommendations/{count}", async (int count, GetPerfumeRecommendationsRequest request, ISender sender, CancellationToken cancellationToken) => {
-				var result = await sender.Send(new GetPerfumeRecommendationsQuery(count, request.OccasionOrMood, request.Strategies), cancellationToken);
+			app.MapPost("/api/perfumes/recommendations/{count}", async (int count, GetPerfumeRecommendationsRequest request, IQueryHandler<GetPerfumeRecommendationsQuery, IEnumerable<PerfumeRecommendationDto>> handler, CancellationToken cancellationToken) => {
+				var result = await handler.Handle(new GetPerfumeRecommendationsQuery(count, request.OccasionOrMood, request.Strategies), cancellationToken);
 				return Results.Ok(result);
 			})
 			.WithTags("Perfumes")

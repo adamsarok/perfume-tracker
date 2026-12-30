@@ -5,8 +5,8 @@ namespace PerfumeTracker.Server.Features.Users;
 public record GetUserConfigurationQuery() : IQuery<GetUserConfigurationResponse>;
 public class GetUserConfiguration : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/identity/configuration", async (ISender sender, CancellationToken cancellationToken) => {
-			return await sender.Send(new GetUserConfigurationQuery(), cancellationToken);
+		app.MapGet("/api/identity/configuration", async (IQueryHandler<GetUserConfigurationQuery, GetUserConfigurationResponse> handler, CancellationToken cancellationToken) => {
+			return await handler.Handle(new GetUserConfigurationQuery(), cancellationToken);
 		}).WithTags("Users")
 			.WithName("GetConfiguration")
 			.AllowAnonymous();

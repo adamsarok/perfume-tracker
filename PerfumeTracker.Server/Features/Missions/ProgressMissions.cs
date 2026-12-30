@@ -7,7 +7,7 @@ using static PerfumeTracker.Server.Features.Perfumes.Services.PerfumeRecommender
 namespace PerfumeTracker.Server.Features.Missions;
 
 public class ProgressMissions {
-	public class PerfumeEventNotificationHandler(PerfumeTrackerContext context, UpdateMissionProgressHandler updateMissionProgressHandler) : INotificationHandler<PerfumeEventAddedNotification> {
+	public class PerfumeEventNotificationHandler(PerfumeTrackerContext context, UpdateMissionProgressHandler updateMissionProgressHandler) : IEventHandler<PerfumeEventAddedNotification> {
 		public async Task Handle(PerfumeEventAddedNotification notification, CancellationToken cancellationToken) {
 			if (notification.Type != PerfumeEvent.PerfumeEventType.Worn) return;
 			var now = DateTime.UtcNow;
@@ -72,19 +72,19 @@ public class ProgressMissions {
 		}
 	}
 
-	public class PerfumeTagsAddedNotificationHandler(UpdateMissionProgressHandler updateMissionProgressHandler) : INotificationHandler<PerfumeTagsAddedNotification> {
+	public class PerfumeTagsAddedNotificationHandler(UpdateMissionProgressHandler updateMissionProgressHandler) : IEventHandler<PerfumeTagsAddedNotification> {
 		public async Task Handle(PerfumeTagsAddedNotification notification, CancellationToken cancellationToken) {
 
 		}
 	}
 
-	public class PerfumeRecommendationAcceptedNotificationHandler(UpdateMissionProgressHandler updateMissionProgressHandler) : INotificationHandler<PerfumeRecommendationAcceptedNotification> {
+	public class PerfumeRecommendationAcceptedNotificationHandler(UpdateMissionProgressHandler updateMissionProgressHandler) : IEventHandler<PerfumeRecommendationAcceptedNotification> {
 		public async Task Handle(PerfumeRecommendationAcceptedNotification notification, CancellationToken cancellationToken) {
 			await updateMissionProgressHandler.UpdateMissionProgress(MissionType.AcceptRecommendations, notification.UserId, cancellationToken);
 		}
 	}
 
-	public class PerfumeRecommendationsAddedNotificationHandler(UpdateMissionProgressHandler updateMissionProgressHandler) : INotificationHandler<PerfumeRecommendationsAddedNotification> {
+	public class PerfumeRecommendationsAddedNotificationHandler(UpdateMissionProgressHandler updateMissionProgressHandler) : IEventHandler<PerfumeRecommendationsAddedNotification> {
 		public async Task Handle(PerfumeRecommendationsAddedNotification notification, CancellationToken cancellationToken) {
 			await updateMissionProgressHandler.UpdateMissionProgress(MissionType.GetRecommendations, notification.UserId, cancellationToken);
 		}

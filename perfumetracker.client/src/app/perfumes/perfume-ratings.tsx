@@ -28,7 +28,7 @@ const formSchema = z.object({
             message: "Comment must be at least 1 characters.",
         })
         .trim(),
-    rating: z.coerce.number().min(0).max(10),
+    rating: z.coerce.number<number>().min(0).max(10),
 });
 
 export default function PerfumeRatings({ perfume }: PerfumeRatingFormProps) {

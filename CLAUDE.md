@@ -51,12 +51,12 @@ docker-compose up                               # Full local stack
 
 ### Backend — Vertical Slice + CQRS
 
-The backend uses **MediatR** for CQRS and **Carter** for minimal API endpoints (no controllers). Each feature is a self-contained vertical slice under `PerfumeTracker.Server/Features/`:
+The backend uses directly injected handlers for CQRS and **Carter** for minimal API endpoints (no controllers). Each feature is a self-contained vertical slice under `PerfumeTracker.Server/Features/`:
 
 ```
 Features/<FeatureName>/
-├── <Action><Entity>Command.cs    # Command record + MediatR handler
-├── <Action><Entity>Query.cs      # Query record + MediatR handler
+├── <Action><Entity>Command.cs    # Command record + handler
+├── <Action><Entity>Query.cs      # Query record + handler
 ├── <Action><Entity>Endpoint.cs   # Carter endpoint (MapGet/MapPost/etc.)
 ├── <Action><Entity>Validator.cs  # FluentValidation rules
 └── <Entity>Service.cs            # Optional service interface + implementation
@@ -65,7 +65,7 @@ Features/<FeatureName>/
 Key features: `Perfumes/`, `Auth/`, `ChatAgent/`, `Embedding/`, `Tags/`, `Missions/`, `Achievements/`, `Streaks/`, `PerfumeRatings/`, `Outbox/`, `R2/`
 
 **Important patterns:**
-- `ValidationBehavior` in `Behaviors/` — MediatR pipeline that auto-validates commands
+- `ValidatedCommandHandler` in `Behaviors/` — DI decorator that auto-validates commands
 - `GlobalExceptionHandler` in `Features/Common/` — centralized error handling
 - Multi-tenancy via `ITenantProvider` query filters on the DbContext (soft deletes with `IsDeleted`)
 - Background services for async work: embeddings, AI identification, tag backfill, outbox processing

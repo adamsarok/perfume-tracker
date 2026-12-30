@@ -18,8 +18,8 @@ public class GetIdentifiedPerfumeQueryValidator : AbstractValidator<GetIdentifie
 
 public class GetIdentifiedPerfumeEndpoint : ICarterModule {
 	public void AddRoutes(IEndpointRouteBuilder app) {
-		app.MapGet("/api/perfumes/identify/{house}/{perfumeName}", async (string house, string perfumeName, ISender sender, CancellationToken cancellationToken) => {
-			var result = await sender.Send(new GetIdentifiedPerfumeQuery(house, perfumeName), cancellationToken);
+		app.MapGet("/api/perfumes/identify/{house}/{perfumeName}", async (string house, string perfumeName, IQueryHandler<GetIdentifiedPerfumeQuery, IdentifiedPerfume> handler, CancellationToken cancellationToken) => {
+			var result = await handler.Handle(new GetIdentifiedPerfumeQuery(house, perfumeName), cancellationToken);
 			return Results.Ok(result);
 		})
 			.WithTags("Perfumes")
