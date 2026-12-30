@@ -1,9 +1,32 @@
 using Microsoft.Extensions.DependencyInjection;
 using PerfumeTracker.Server.Features.CQRS;
+using PerfumeTracker.Server.Features.Perfumes;
 
 namespace PerfumeTracker.xTests.Tests;
 
 public class EventDispatcherTests {
+	private sealed class PerfumeAddedHandler : IEventHandler<PerfumeAddedNotification> {
+		public List<PerfumeAddedNotification> Received { get; } = [];
+
+		public Task Handle(PerfumeAddedNotification notification, CancellationToken cancellationToken) {
+			Received.Add(notification);
+			return Task.CompletedTask;
+		}
+	}
+
+	[Fact]
+	public async Task Publish_InterfaceTypedNotificationResolvesConcreteHandler() {
+		IUserNotification notification = new PerfumeAddedNotification(Guid.NewGuid(), Guid.NewGuid());
+		var handler = new PerfumeAddedHandler();
+		using var services = new ServiceCollection()
+			.AddSingleton<IEventHandler<PerfumeAddedNotification>>(handler)
+			.BuildServiceProvider();
+
+		await new EventDispatcher(services).Publish(notification, TestContext.Current.CancellationToken);
+
+		Assert.Same(notification, Assert.Single(handler.Received));
+	}
+
 	private record Notification(Guid UserId) : IUserNotification;
 
 	private sealed class Handler(Func<Notification, CancellationToken, Task> action) : IEventHandler<Notification> {
