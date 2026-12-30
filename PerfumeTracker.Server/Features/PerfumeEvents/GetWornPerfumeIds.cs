@@ -21,6 +21,6 @@ public class GetWornPerfumeIdsHandler(PerfumeTrackerContext context)
 			.Where(x => x.Type == PerfumeEvent.PerfumeEventType.Worn && x.EventDate >= DateTimeOffset.UtcNow.AddDays(-request.DaysFilter))
 			.Select(x => x.PerfumeId)
 			.Distinct()
-			.ToListAsync();
+			.ToListAsync(cancellationToken);
 	}
 }

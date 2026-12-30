@@ -47,6 +47,6 @@ public class GetPerfumesWithWornHandler(PerfumeTrackerContext context, IPresigne
 			.Select(p => p.ToPerfumeWithWornStatsDto(settings, presignedUrlService))
 			.AsSplitQuery()
 			.AsNoTracking()
-			.ToListAsync();
+			.ToListAsync(cancellationToken);
 	}
 }
