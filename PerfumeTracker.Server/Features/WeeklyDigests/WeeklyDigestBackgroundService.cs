@@ -49,7 +49,7 @@ public class WeeklyDigestBackgroundService(IServiceScopeFactory scopes, IOptions
 		var id = Guid.NewGuid();
 		var now = DateTime.UtcNow;
 		var emptyCheckpoint = "{}";
-		await db.Database.ExecuteSqlInterpolatedAsync($"""
+		await db.Database.ExecuteSqlAsync($"""
 			INSERT INTO "WeeklyDigest" ("Id", "UserId", "WeekStart", "Status", "Attempts", "TokensUsed", "Model", "Checkpoint", "CreatedAt", "UpdatedAt", "IsDeleted")
 			VALUES ({id}, {userId}, {week}, 'Pending', 0, 0, {modelName}, {emptyCheckpoint}, {now}, {now}, FALSE)
 			ON CONFLICT ("UserId", "WeekStart") DO NOTHING

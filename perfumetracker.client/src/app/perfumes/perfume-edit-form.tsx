@@ -79,8 +79,8 @@ const formSchema = z.object({
     .trim(),
   family: z.string().trim(),
   parfumeur: z.string().trim(),
-  amount: z.coerce.number().min(0).max(200),
-  mlLeft: z.coerce.number().min(0).max(200),
+  amount: z.coerce.number<number>().min(0).max(200),
+  mlLeft: z.coerce.number<number>().min(0).max(200),
   imageObjectKey: z.string().nullable(),
   imageUrl: z.string(),
 });

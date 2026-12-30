@@ -135,6 +135,7 @@ Startup.SetupAuthorizations(builder.Services, builder.Configuration);
 
 var assembly = typeof(Program).Assembly;
 builder.Services.AddMediatR(config => {
+	config.LicenseKey = builder.Configuration["MediatR:LicenseKey"];
 	config.RegisterServicesFromAssembly(assembly);
 	config.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
