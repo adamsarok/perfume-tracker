@@ -12,7 +12,7 @@ ARG VITE_PERFUMETRACKER_API_ADDRESS
 ENV VITE_PERFUMETRACKER_API_ADDRESS=$VITE_PERFUMETRACKER_API_ADDRESS
 RUN npm run build
 
-FROM nginx:alpine AS runner
+FROM nginx/nginx-unprivileged:alpine AS runner
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 3000
